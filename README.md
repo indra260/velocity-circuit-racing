@@ -1,0 +1,47 @@
+# Velocity Circuit
+
+[![Make the best racing game](https://make.fun/badge/best-racing-game-20261202-2000.svg)](https://make.fun/bounty/best-racing-game-20261202-2000)
+[![Rank](https://make.fun/badge/best-racing-game-20261202-2000/indra260/velocity-circuit-racing/rank.svg)](https://make.fun/bounty/best-racing-game-20261202-2000)
+[![Reward](https://make.fun/badge/best-racing-game-20261202-2000/indra260/velocity-circuit-racing/reward.svg)](https://make.fun/bounty/best-racing-game-20261202-2000)
+
+A complete top-down circuit racer, built for the [Make the best racing game](https://make.fun/bounty/best-racing-game-20261202-2000) bounty on make.fun. Open `game/index.html` in a desktop browser — no network, no install, just race.
+
+## The race
+
+Four cars, three laps, one circuit with a personality. The main straight has a kink that punishes a flat-out line, the left side dips into **the Boot** — a smooth S that tightens twice, where braking early is the only way to carry speed out — and the fast right-hand side rewards commitment. You start at the back of the grid against three rivals — Mira, Juno and Kip — each with their own pace, racing line and car silhouette. A gentle rubber-band keeps the pack honest, so the fight stays close all three laps.
+
+## How it plays
+
+- **Drive:** Arrow keys or WASD — up/W accelerates, down/S brakes and reverses, left/right steers.
+- **Start:** a 3-2-1-GO countdown with the cars locked on the grid.
+- **Drift:** steer hard at speed and the rear steps out — you will see the skid marks and feel the speed bleed, so the fast way round is to brake before the corner, not in it.
+- **Off track:** the grass caps your speed hard, so running wide costs real time.
+- **HUD:** lap counter, position, speed in km/h, current / last / best lap times, and a live minimap of the whole circuit with every car on it. The HUD sits at the screen edges and never covers the road.
+- **Finish:** a results screen with the full standings, total times and best laps. Press **R** to race again.
+
+## Structure
+
+- `main.ts` — Node 22 (stdlib only) entry point: copies `game/` and `screenshots/` to the output directory and writes `dossier.json` via the vendored make.fun library.
+- `vendor/makefun-game.ts` — the kit's dossier library, unmodified.
+- `game/index.html` — the page; loads `style.css` and the modules below, nothing else.
+- `game/src/main.js` — bootstrap; exposes a read-only `window.__race` handle for tests.
+- `game/src/game.js` — race state machine: countdown, laps, positions, timing, results.
+- `game/src/track.js` — the circuit: a closed Catmull-Rom spline, centreline samples, curvature, nearest-point lookup.
+- `game/src/physics.js` — arcade car physics: acceleration, braking, drift, off-track drag, car-to-car contact.
+- `game/src/ai.js` — the three rivals: racing-line following, corner braking, rubber-banding.
+- `game/src/render.js` — all canvas drawing: road, curbs, checkered start line, cars, skid marks, HUD, minimap, overlays.
+- `game/src/audio.js` — synthesized WebAudio engine hum, skid hiss and countdown beeps; no audio files.
+- `game/style.css` — page chrome only.
+- `screenshots/` — real renders of the game running in a headless browser.
+
+## Build the dossier locally
+
+```sh
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+```
+
+Run it twice and the output is byte-identical.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
