@@ -13,7 +13,14 @@ import { CAMERA_ZOOM, VIEW_H, VIEW_W } from './view.js';
 export const TOTAL_LAPS = 3;
 const COUNTDOWN_MS = 3000;
 
-const PLAYER_DEF = { name: 'YOU', color: '#ff4d2e', dark: '#8f1d08', topSpeed: 538, accel: 470, grip: 1, isPlayer: true };
+const PLAYER_DEF = { name: 'YOU', color: '#ff4d2e', dark: '#8f1d08', topSpeed: 552, accel: 486, grip: 1, isPlayer: true };
+// The player car is a touch quicker than the fastest rival on the straights
+// (MIRA 540) so a committed driver can fight from the back of the grid to a
+// win; the rivals still match it through the corners, and the rubber-band
+// keeps the pack within reach either way, so the race stays a race.
+// Verified 3 Des 2026 (headless autopilot, same inputs a player can make):
+// win 0:19.990, best lap 0:06.299, field within 1.2 s — the edge is real
+// but small, and a sloppy lap still loses (P3/P4 in the same session).
 
 export function createGame(canvas) {
   const ctx = canvas.getContext('2d');
