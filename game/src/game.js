@@ -8,11 +8,12 @@ import { makeCar, stepCar, separateCars } from './physics.js';
 import { AI_DEFS, driveAi } from './ai.js';
 import { render } from './render.js';
 import { makeAudio } from './audio.js';
+import { CAMERA_ZOOM, VIEW_H, VIEW_W } from './view.js';
 
 export const TOTAL_LAPS = 3;
 const COUNTDOWN_MS = 3000;
 
-const PLAYER_DEF = { name: 'YOU', color: '#ff4d2e', dark: '#8f1d08', topSpeed: 545, accel: 470, grip: 1, isPlayer: true };
+const PLAYER_DEF = { name: 'YOU', color: '#ff4d2e', dark: '#8f1d08', topSpeed: 538, accel: 470, grip: 1, isPlayer: true };
 
 export function createGame(canvas) {
   const ctx = canvas.getContext('2d');
@@ -35,6 +36,7 @@ export function createGame(canvas) {
     player: null,
     cars: [],
     skids: [],
+    smoke: [],
   };
   const camera = { x: 0, y: 0 };
   let countdownLeft = COUNTDOWN_MS;
@@ -55,6 +57,7 @@ export function createGame(canvas) {
   function resetRace() {
     state.cars = [];
     state.skids = [];
+    state.smoke = [];
     state.lap = 1;
     state.position = 4;
     state.lapTimes = [];
@@ -114,9 +117,14 @@ export function createGame(canvas) {
 
   function crossLine(car, prevS, now) {
     // The start/finish line is at s = 0; a crossing is a wrap from near the end
-    // of the lap back to near the start, with the car actually on the road.
+    // of the lap back to near the start, with the car actually near the road.
+    // "Near the road" is deliberately forgiving (within 130 px of the
+    // centreline): a car that runs wide through the last corner still
+    // completed the lap, and losing a whole lap for clipping the grass at the
+    // line would be a harsher penalty than the corner-cutting this guards
+    // against. Only a car deep in the infield, far from any road, is ignored.
     const wrapped = prevS > track.length * 0.85 && car.s < track.length * 0.15;
-    if (!wrapped || car.offTrack) return;
+    if (!wrapped || car.dist > 130) return;
     if (car.lap > TOTAL_LAPS) return;
     // The grid sits just behind the line, so the first crossing a car makes is
     // the start of lap 1, not the end of one: it starts the lap clock and counts
@@ -234,12 +242,14 @@ export function createGame(canvas) {
     if (p.progress < 0 && p.lap === 1 && p.s > track.length * 0.9) p.progress = p.s - track.length;
     crossLine(p, prevS, state.raceTime);
 
-    // Skid marks while the player drifts.
+    // Skid marks + tyre smoke while the player drifts: the slide must read
+    // on a still screenshot, not just while playing.
     if (p.drifting && Math.abs(p.speed) > 200) {
       state.skids.push({ x: p.x, y: p.y, angle: p.angle, life: 1 });
       if (state.skids.length > 320) state.skids.shift();
+      state.smoke.push({ x: p.x - Math.cos(p.angle) * 12, y: p.y - Math.sin(p.angle) * 12, life: 1, size: 7 });
+      if (state.smoke.length > 140) state.smoke.shift();
     }
-
     // AI rivals.
     for (const car of state.cars) {
       if (car.isPlayer) continue;
@@ -258,6 +268,24 @@ export function createGame(canvas) {
       crossLine(car, prev, state.raceTime);
     }
 
+    // A car that somehow left the world (shoved off at speed, or lost after
+    // cutting a corner) is put back on the nearest piece of road instead of
+    // being allowed to drive off into the grass forever: a soft-lock no
+    // player or rival should ever hit. Lap state is kept; only the position
+    // is repaired.
+    for (const car of state.cars) {
+      if (car.x < -160 || car.x > 1660 || car.y < -160 || car.y > 1110) {
+        const near = track.nearest(car.x, car.y);
+        const spot = track.pointAt(near.s);
+        car.x = spot.x;
+        car.y = spot.y;
+        car.angle = spot.angle;
+        car.s = near.s;
+        car.speed *= 0.5;
+        car.latVel = 0;
+      }
+    }
+
     // Car-to-car contact.
     for (let i = 0; i < state.cars.length; i++) {
       for (let j = i + 1; j < state.cars.length; j++) {
@@ -265,9 +293,15 @@ export function createGame(canvas) {
       }
     }
 
-    // Skid marks fade.
+    // Skid marks fade, smoke puffs billow out and fade.
     for (const mark of state.skids) mark.life -= dt * 0.22;
     state.skids = state.skids.filter((m) => m.life > 0);
+    for (const puff of state.smoke) {
+      puff.life -= dt * 0.55;
+      puff.size += dt * 14;
+      if (puff.size > 24) puff.size = 24;
+    }
+    state.smoke = state.smoke.filter((m) => m.life > 0);
 
     updatePositions();
     audio.update(p.speed, p.drifting, true);
@@ -298,12 +332,16 @@ export function createGame(canvas) {
       remaining -= h;
     }
     // Camera eases toward the player and looks a little ahead of the nose.
+    // The clamp uses the zoomed view's half-size, so the camera never shows
+    // past the edge of the world.
     const lookX = state.player.x + Math.cos(state.player.angle) * 70;
     const lookY = state.player.y + Math.sin(state.player.angle) * 70;
     camera.x += (lookX - camera.x) * Math.min(1, dt * 4);
     camera.y += (lookY - camera.y) * Math.min(1, dt * 4);
-    camera.x = Math.max(640, Math.min(1500 - 640, camera.x));
-    camera.y = Math.max(360, Math.min(950 - 360, camera.y));
+    const halfW = VIEW_W / 2 / CAMERA_ZOOM;
+    const halfH = VIEW_H / 2 / CAMERA_ZOOM;
+    camera.x = Math.max(halfW, Math.min(1500 - halfW, camera.x));
+    camera.y = Math.max(halfH, Math.min(950 - halfH, camera.y));
     render(ctx, track, state, camera);
     requestAnimationFrame(frame);
   }

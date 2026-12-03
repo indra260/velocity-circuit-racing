@@ -45,6 +45,12 @@ window.__race = {
   get playerAngle() {
     return game.state.player.angle;
   },
+  get drifting() {
+    return game.state.player.drifting;
+  },
+  get smokeCount() {
+    return game.state.smoke.length;
+  },
   trackPointAt(s) {
     return game.track.pointAt(s);
   },

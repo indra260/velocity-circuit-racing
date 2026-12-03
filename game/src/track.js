@@ -11,23 +11,28 @@ export const ROAD_HALF = 46;
 // between points 0 and 1, and the cars drive the loop in this order. The polyline
 // through these points never turns more than ~60 degrees at one point, so the
 // spline stays smooth: no kinks, no hairpin tighter than the cars can hold.
+// The circuit's memory hooks: a kinked main straight, a fast right-hand side, a
+// top straight with a chicane jog, and the Boot — a tight westward hairpin dip
+// on the left side that punishes anyone who arrives flat out.
 export const CONTROL_POINTS = [
   [480, 750], // 0  start/finish straight
   [700, 740], // 1
-  [880, 700], // 2  kink: the straight jogs north, rewarding an early lift
+  [880, 692], // 2  kink: the straight jogs north, rewarding an early lift
   [1100, 720], // 3
   [1290, 640], // 4  right-hand side, climbing
   [1350, 480], // 5
   [1300, 330], // 6
-  [1180, 240], // 7  top-right corner
-  [950, 200], // 8  top straight
-  [700, 195], // 9
-  [520, 210], // 10 turn-in for the Boot
-  [400, 290], // 11 the Boot: the left side dips west in a smooth S
-  [330, 420], // 12
-  [350, 530], // 13 Boot exit, heading south again
+  [1160, 232], // 7  top-right corner, tightened
+  [950, 196], // 8  top straight
+  [720, 168], // 9  chicane jog north: brake, flick left, back on the power
+  [510, 205], // 10 turn-in for the Boot
+  [390, 292], // 11 the Boot: the left side hooks west into a hairpin
+  [352, 355], // 11a hairpin entry, spreading the turn
+  [345, 418], // 12 hairpin apex, the slowest corner on the lap
+  [332, 532], // 13 Boot exit, heading south again
   [350, 620], // 14 left side
-  [360, 700], // 15 last corner onto the main straight, a steady arc
+  [353, 668], // 14a last corner, spreading the turn onto the straight
+  [378, 708], // 15 last corner onto the main straight, a steady arc
   [430, 745], // 16
 ];
 
@@ -178,6 +183,21 @@ export function buildTrack() {
     return m;
   }
 
+  /** Smoothed turn rate over the next `aheadPx` of road: how much the road
+   *  turns in total, divided by the distance. The per-sample curvature spikes
+   *  at control points (a 50-degree turn reads as a near-kink for a few
+   *  samples), so a single sample's curve is the wrong signal for how fast a
+   *  corner can be taken; the turn over the next stretch of road is the
+   *  honest one. Returns radians per px, always >= 0. */
+  function turnAhead(s, aheadPx) {
+    const a0 = pointAt(s).angle;
+    const a1 = pointAt(s + aheadPx).angle;
+    let d = a1 - a0;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    return Math.abs(d) / Math.max(1, aheadPx);
+  }
+
   /** Closest centreline sample to (x, y) within a small window around distance s:
    *  used once the car already knows where it is along the track, so it can never
    *  snap to another leg of the circuit that happens to run nearby. */
@@ -200,5 +220,5 @@ export function buildTrack() {
     return { s: p.s, dist: Math.sqrt(bestD2), lateral, angle: p.angle, curve: p.curve };
   }
 
-  return { samples, length, pointAt, nearest, maxCurveAhead, wrap, local };
+  return { samples, length, pointAt, nearest, maxCurveAhead, turnAhead, wrap, local };
 }

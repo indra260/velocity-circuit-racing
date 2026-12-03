@@ -99,12 +99,17 @@ export function stepCar(car, input, dt, track) {
   const ds = (car.x - oldX) * Math.cos(tan.angle) + (car.y - oldY) * Math.sin(tan.angle);
   car.s = track.wrap(car.s + ds);
   let near = track.local(car.x, car.y, car.s);
-  // Far off the road, the dead-reckoned distance is unreliable (the car may
-  // have crossed the infield), so re-sync it to the nearest piece of road.
-  if (near.dist > 100) {
+  // If the car cut across the infield (or was shoved off the road), the local
+  // window may be locked to the wrong leg of a hairpin: when the nearest road
+  // anywhere is clearly closer than the local one, re-sync to it, so lap
+  // counting follows the road the car is actually on instead of lagging a
+  // whole corner behind. Far off the road, re-sync unconditionally.
+  if (near.dist > 60) {
     const global = track.nearest(car.x, car.y);
-    car.s = global.s;
-    near = global;
+    if (near.dist > 100 || global.dist < near.dist - 25) {
+      car.s = global.s;
+      near = global;
+    }
   }
   car.dist = near.dist;
   car.lateral = near.lateral;
