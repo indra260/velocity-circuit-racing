@@ -6,6 +6,10 @@ import { ROAD_HALF, WORLD_W, WORLD_H } from './track.js';
 import { CAR_HALF_LENGTH, CAR_HALF_WIDTH } from './physics.js';
 import { CAMERA_ZOOM, VIEW_H, VIEW_W } from './view.js';
 
+// The asphalt colour, shared by the road fill and the painted-text backing
+// slab so the slab never reads as a patch of a different surface.
+const ROAD_COLOR = '#45454d';
+
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -159,9 +163,14 @@ function drawGantry(ctx, track) {
   ctx.save();
   ctx.translate(p2.x, p2.y);
   ctx.rotate(p2.angle);
-  ctx.fillStyle = 'rgba(255,255,255,0.8)';
+  // Backing slab of bare asphalt behind the letters: without it the centre
+  // dashes run straight through the text and the name reads as struck out.
   ctx.font = 'bold 17px system-ui, sans-serif';
   ctx.textAlign = 'center';
+  const tw = ctx.measureText('VELOCITY CIRCUIT').width;
+  ctx.fillStyle = ROAD_COLOR;
+  ctx.fillRect(-tw / 2 - 10, -15, tw + 20, 26);
+  ctx.fillStyle = 'rgba(255,255,255,0.8)';
   ctx.fillText('VELOCITY CIRCUIT', 0, 6);
   ctx.restore();
 }
@@ -391,7 +400,7 @@ export function render(ctx, track, state, camera) {
   ctx.lineWidth = ROAD_HALF * 2 + 10;
   ctx.stroke();
   path();
-  ctx.strokeStyle = '#45454d';
+  ctx.strokeStyle = ROAD_COLOR;
   ctx.lineWidth = ROAD_HALF * 2;
   ctx.stroke();
   // Red/white curbs on the road edges through every tight corner, read from
