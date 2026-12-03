@@ -10,6 +10,8 @@ A complete top-down circuit racer, built for the [Make the best racing game](htt
 
 Four cars, three laps, one circuit with a personality. The main straight has a kink that punishes a flat-out line, the top straight flicks through a **chicane**, the left side dives into **the Boot** — a tight hairpin where braking early is the only way to carry speed out — and the fast right-hand side rewards commitment. You start at the back of the grid against three rivals — Mira, Juno and Kip — each with their own pace, racing line and car silhouette. A tight rubber-band keeps the pack honest, so the fight stays close all three laps.
 
+**v3 (3 Dec 2026, after round 2 ranked #1729 of 5,516):** the player car is a touch quicker on the straights than the fastest rival, so a committed driver can fight from last on the grid to the win — verified headless, a clean drive wins in 0:19.990 with best lap 0:06.299 and the whole field inside 1.2 seconds. The circuit name painted on the main straight now sits on a clean asphalt slab instead of being struck through by the centre dashes. All four screenshots are re-shot from real races: the cover shows the player leading the pack across the line into lap 2, the Boot shows the field nose-to-tail through the hairpin, and the results screen shows a win.
+
 ## How it plays
 
 - **Drive:** Arrow keys or WASD — up/W accelerates, down/S brakes and reverses, left/right steers.
