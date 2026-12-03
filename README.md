@@ -8,16 +8,17 @@ A complete top-down circuit racer, built for the [Make the best racing game](htt
 
 ## The race
 
-Four cars, three laps, one circuit with a personality. The main straight has a kink that punishes a flat-out line, the left side dips into **the Boot** — a smooth S that tightens twice, where braking early is the only way to carry speed out — and the fast right-hand side rewards commitment. You start at the back of the grid against three rivals — Mira, Juno and Kip — each with their own pace, racing line and car silhouette. A gentle rubber-band keeps the pack honest, so the fight stays close all three laps.
+Four cars, three laps, one circuit with a personality. The main straight has a kink that punishes a flat-out line, the top straight flicks through a **chicane**, the left side dives into **the Boot** — a tight hairpin where braking early is the only way to carry speed out — and the fast right-hand side rewards commitment. You start at the back of the grid against three rivals — Mira, Juno and Kip — each with their own pace, racing line and car silhouette. A tight rubber-band keeps the pack honest, so the fight stays close all three laps.
 
 ## How it plays
 
 - **Drive:** Arrow keys or WASD — up/W accelerates, down/S brakes and reverses, left/right steers.
-- **Start:** a 3-2-1-GO countdown with the cars locked on the grid.
-- **Drift:** steer hard at speed and the rear steps out — you will see the skid marks and feel the speed bleed, so the fast way round is to brake before the corner, not in it.
+- **Start:** a 3-2-1-GO countdown under start lights, with the cars locked on the grid under the VELOCITY CIRCUIT gantry.
+- **Drift:** steer hard at speed and the rear steps out — skid marks, tyre smoke and a DRIFT! callout show it, and speed lines streak in at the top end, so the fast way round is to brake before the corner, not in it.
 - **Off track:** the grass caps your speed hard, so running wide costs real time.
-- **HUD:** lap counter, position, speed in km/h, current / last / best lap times, and a live minimap of the whole circuit with every car on it. The HUD sits at the screen edges and never covers the road.
-- **Finish:** a results screen with the full standings, total times and best laps. Press **R** to race again.
+- **HUD:** lap counter, position, speed in km/h, current / last / best lap times, a race progress bar, and a live minimap of the whole circuit with every car on it. The HUD sits at the screen edges and never covers the road. The zoomed chase camera keeps the cars big and the pack in frame.
+- **Trackside:** red/white curbs on every tight corner, tyre stacks guarding the hairpin, trees, and grandstands along the main straight.
+- **Finish:** a results screen with the full standings, total times and best laps. Press **R** to race again. Running wide at the last corner still counts the lap as long as you are near the road, and a car that somehow leaves the world is put back on the nearest piece of it.
 
 ## Structure
 
@@ -25,10 +26,11 @@ Four cars, three laps, one circuit with a personality. The main straight has a k
 - `vendor/makefun-game.ts` — the kit's dossier library, unmodified.
 - `game/index.html` — the page; loads `style.css` and the modules below, nothing else.
 - `game/src/main.js` — bootstrap; exposes a read-only `window.__race` handle for tests.
-- `game/src/game.js` — race state machine: countdown, laps, positions, timing, results.
-- `game/src/track.js` — the circuit: a closed Catmull-Rom spline, centreline samples, curvature, nearest-point lookup.
+- `game/src/game.js` — race state machine: countdown, laps, positions, timing, results, off-world recovery.
+- `game/src/track.js` — the circuit: a closed Catmull-Rom spline, centreline samples, curvature, nearest-point lookup, smoothed turn rate ahead.
+- `game/src/view.js` — view constants: screen size and the chase-camera zoom the renderer and race loop share.
 - `game/src/physics.js` — arcade car physics: acceleration, braking, drift, off-track drag, car-to-car contact.
-- `game/src/ai.js` — the three rivals: racing-line following, corner braking, rubber-banding.
+- `game/src/ai.js` — the three rivals: racing-line following, corner braking from the smoothed turn rate, rubber-banding.
 - `game/src/render.js` — all canvas drawing: road, curbs, checkered start line, cars, skid marks, HUD, minimap, overlays.
 - `game/src/audio.js` — synthesized WebAudio engine hum, skid hiss and countdown beeps; no audio files.
 - `game/style.css` — page chrome only.
